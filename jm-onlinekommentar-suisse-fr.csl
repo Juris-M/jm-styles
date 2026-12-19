@@ -13,7 +13,7 @@
   <category citation-format="note"/>
   <category field="law"/>
   <summary>This style is based on the citation guidelines of Onlinekommentar (French edition, February 2025). Swiss court decisions are formatted by the juris-ch-fr style module.</summary>
-  <updated>2026-09-28T00:00:00+00:00</updated>
+  <updated>2026-12-19T00:00:00+00:00</updated>
   <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>
  </info>
  <locale xml:lang="fr">
@@ -136,10 +136,17 @@
  <macro name="collection-title">
   <group delimiter=" ">
    <text variable="collection-title"/>
-   <group delimiter=" ">
-    <text term="volume"/>
-    <number variable="collection-number"/>
-   </group>
+   <choose>
+    <if is-numeric="collection-number">
+     <group delimiter=" ">
+      <text term="volume"/>
+      <number variable="collection-number"/>
+     </group>
+    </if>
+    <else>
+     <text variable="collection-number"/>
+    </else>
+   </choose>
   </group>
  </macro>
  <macro name="in-editor">
@@ -158,9 +165,30 @@
    </if>
   </choose>
  </macro>
+ <macro name="author-only">
+  <names variable="author">
+   <name delimiter="/" name-as-sort-order="all" sort-separator=" " form="long" font-style="normal"/>
+  </names>
+ </macro>
+ <macro name="title-short-or-title">
+  <choose>
+   <if variable="title-short">
+    <text variable="title-short"/>
+   </if>
+   <else-if variable="author" match="none">
+    <text variable="title"/>
+   </else-if>
+  </choose>
+ </macro>
+ <macro name="genre-place-year">
+  <group delimiter=" ">
+   <text variable="genre"/>
+   <text macro="place-year"/>
+  </group>
+ </macro>
  <macro name="sort-by-category">
   <choose>
-   <if type="document">
+   <if type="document bill" match="any">
     <text value="2"/>
    </if>
    <else-if type="hearing">
@@ -363,10 +391,22 @@
        </group>
       </group>
      </else-if>
+     <else-if type="bill">
+      <group delimiter=", ">
+       <group delimiter=" ">
+        <text variable="genre"/>
+        <text variable="number"/>
+        <names variable="author">
+         <name form="short" delimiter="/"/>
+        </names>
+       </group>
+       <text macro="locator"/>
+      </group>
+     </else-if>
      <else>
       <group delimiter=", ">
        <text macro="author-note"/>
-       <text variable="title-short"/>
+       <text macro="title-short-or-title"/>
        <text macro="locator"/>
       </group>
      </else>
@@ -434,7 +474,7 @@
        <text macro="volume"/>
        <text macro="collection-title"/>
        <text macro="edition"/>
-       <text macro="place-year"/>
+       <text macro="genre-place-year"/>
       </group>
       <text macro="short-title-reference"/>
      </group>
@@ -516,6 +556,72 @@
        <names variable="authority"/>
        <number variable="page"/>
       </group>
+     </group>
+    </else-if>
+    <else-if type="report">
+     <group delimiter=", ">
+      <text macro="author"/>
+      <text variable="title"/>
+      <text macro="issued-year"/>
+      <number variable="page"/>
+      <text variable="URL"/>
+      <text macro="accessed"/>
+     </group>
+    </else-if>
+    <else-if type="article-newspaper article-magazine" match="any">
+     <group delimiter=" ">
+      <group delimiter=", ">
+       <text macro="author"/>
+       <text variable="title"/>
+       <group delimiter=" ">
+        <text variable="container-title" form="short"/>
+        <text macro="issued-date"/>
+       </group>
+       <text macro="page-with-label"/>
+       <text variable="URL"/>
+       <text macro="accessed"/>
+      </group>
+      <text macro="short-title-reference"/>
+     </group>
+    </else-if>
+    <else-if type="bill">
+     <group delimiter=", ">
+      <group delimiter=" ">
+       <text variable="genre"/>
+       <text variable="number"/>
+       <names variable="author">
+        <name form="short" delimiter="/"/>
+       </names>
+       <text variable="title" quotes="true"/>
+       <text macro="issued-date"/>
+      </group>
+      <group delimiter=" ">
+       <text term="available at"/>
+       <text variable="URL"/>
+      </group>
+      <text macro="accessed"/>
+     </group>
+    </else-if>
+    <else-if type="entry-encyclopedia entry-dictionary" match="any">
+     <group delimiter=" ">
+      <group delimiter=", ">
+       <text macro="author-only"/>
+       <text variable="title"/>
+       <group delimiter="&#160;: ">
+        <text term="in"/>
+        <group delimiter=", ">
+         <text macro="editor"/>
+         <text variable="container-title"/>
+        </group>
+       </group>
+       <text macro="volume"/>
+       <text macro="edition"/>
+       <text macro="place-year"/>
+       <text macro="page-with-label"/>
+       <text variable="URL"/>
+       <text macro="accessed"/>
+      </group>
+      <text macro="short-title-reference"/>
      </group>
     </else-if>
     <else>
